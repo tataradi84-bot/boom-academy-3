@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#E8198B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="اکادمی بوم">
+  <link rel="manifest" href="manifest.json">
+  <title>اکادمی بازی و مهارت بوم</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    :root{
+      --pink:#E8198B;--pink-dark:#C0126F;--pink-light:#FCE4F3;
+      --yellow:#FFE600;--cyan:#00C8D4;
+      --bg:#F8F8F8;--white:#fff;--text:#222;--muted:#888;--border:#EEE;
+      --green:#1D9E75;--green-light:#E1F5EE;
+      --amber:#856404;--amber-light:#FFF3CD;
+      --red:#A32D2D;--red-light:#FDE8E8;
+    }
+    html,body{height:100%;font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+    #app{max-width:430px;height:100vh;margin:0 auto;display:flex;flex-direction:column;background:var(--white);overflow:hidden}
+    .status-bar{background:var(--pink);height:env(safe-area-inset-top,0px);min-height:0}
+    .screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+    .screen.active{display:flex}
+    .header{background:var(--pink);padding:16px 20px 20px;color:white;flex-shrink:0}
+    .header h1{font-size:19px;font-weight:700;margin-bottom:2px}
+    .header p{font-size:12px;opacity:.85}
+    .header-row{display:flex;align-items:center;justify-content:space-between}
+    .content{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg);-webkit-overflow-scrolling:touch}
+    .nav-bottom{display:flex;background:var(--white);border-top:.5px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px);flex-shrink:0;overflow-x:auto}
+    .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:#bbb;font-size:9.5px;font-family:'Vazirmatn',sans-serif;padding:9px 0 11px;min-width:54px}
+    .nav-btn.active{color:var(--pink)}
+    .nav-btn svg{width:20px;height:20px}
+    .card{background:var(--white);border:.5px solid var(--border);border-radius:16px;padding:14px}
+    .card-title{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .stat-box{background:var(--pink-light);border-radius:12px;padding:12px}
+    .stat-val{font-size:22px;font-weight:700;color:var(--pink-dark)}
+    .stat-lbl{font-size:11px;color:var(--pink);margin-top:2px}
+    .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+    .badge-green{background:var(--green-light);color:#085041}
+    .badge-amber{background:var(--amber-light);color:var(--amber)}
+    .badge-red{background:var(--red-light);color:var(--red)}
+    .badge-pink{background:var(--pink-light);color:var(--pink-dark)}
+    .badge-blue{background:#e0f0ff;color:#1a5fa8}
+    .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border)}
+    .row:last-child{border-bottom:none}
+    .avatar{width:38px;height:38px;border-radius:50%;background:var(--pink-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--pink-dark);flex-shrink:0}
+    .avatar.teacher{background:#e0f0ff;color:#1a5fa8}
+    .avatar.class{background:var(--amber-light);color:var(--amber)}
+    .info{flex:1;min-width:0}
+    .info-name{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .info-sub{font-size:11px;color:var(--muted);margin-top:1px}
+    .score-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:.5px solid var(--border)}
+    .score-row:last-child{border-bottom:none}
+    .msg-item{display:flex;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border)}
+    .msg-item:last-child{border-bottom:none}
+    .msg-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);margin-top:5px;flex-shrink:0}
+    .msg-dot.read{background:#ddd}
+    .msg-body{flex:1}
+    .msg-text{font-size:13px;line-height:1.5}
+    .msg-time{font-size:11px;color:var(--muted);margin-top:3px}
+    .btn{width:100%;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:500;font-family:'Vazirmatn',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+    .btn:active{opacity:.8}
+    .btn-pink{background:var(--pink);color:white}
+    .btn-outline{background:var(--pink-light);color:var(--pink-dark)}
+    .btn-blue{background:#e0f0ff;color:#1a5fa8}
+    .btn-amber{background:var(--amber-light);color:var(--amber)}
+    .btn-sm{padding:8px;font-size:12px;border-radius:9px}
+    .tabs{display:flex;gap:6px;padding:10px 14px 0;background:var(--bg);flex-shrink:0;overflow-x:auto}
+    .tab-btn{padding:7px 13px;border-radius:20px;font-size:11.5px;font-family:'Vazirmatn',sans-serif;background:#ebebeb;color:var(--muted);cursor:pointer;border:none;white-space:nowrap;flex-shrink:0}
+    .tab-btn.active{background:var(--pink);color:white}
+    select,textarea,input[type=text],input[type=password],input[type=number]{width:100%;border:.5px solid #ddd;border-radius:10px;padding:10px 13px;font-size:13px;font-family:'Vazirmatn',sans-serif;background:white;color:var(--text);outline:none}
+    select:focus,textarea:focus,input:focus{border-color:var(--pink)}
+    textarea{min-height:80px;resize:none}
+    .notif{border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5}
+    .notif-pink{background:var(--pink-light);color:var(--pink-dark)}
+    .notif-amber{background:var(--amber-light);color:#664d03}
+    .notif-green{background:var(--green-light);color:#085041}
+    .login-wrap{display:flex;flex-direction:column;align-items:center;padding:22px 20px;gap:11px;flex:1;overflow-y:auto;background:var(--white)}
+    .role-btn{width:100%;background:var(--white);border:.5px solid var(--border);border-radius:14px;padding:13px;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:'Vazirmatn',sans-serif;transition:background .15s}
+    .role-btn:active{background:var(--pink-light)}
+    .role-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .role-title{font-size:14.5px;font-weight:500;color:var(--text)}
+    .role-sub{font-size:11px;color:var(--muted);margin-top:2px}
+    .progress-wrap{margin-bottom:10px}
+    .progress-label{display:flex;justify-content:space-between;margin-bottom:5px}
+    .progress-label span{font-size:12px}
+    .progress-label strong{font-size:12px;color:var(--pink)}
+    .progress-bar{height:7px;background:#f0e0ec;border-radius:4px;overflow:hidden}
+    .progress-fill{height:100%;background:var(--pink);border-radius:4px}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:flex-end;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:white;border-radius:24px 24px 0 0;padding:22px 20px 30px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:11px;position:relative}
+    .modal-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px}
+    .modal-close{background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;position:absolute;top:16px;left:18px}
+    .field-label{font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500}
+    .field-group{display:flex;flex-direction:column;gap:4px}
+    .msg-input-row{display:flex;gap:8px;margin-top:10px}
+    .msg-input-row input{flex:1}
+    .msg-input-row button{background:var(--pink);border:none;border-radius:10px;padding:10px 14px;color:white;cursor:pointer;font-size:16px}
+    .empty-state{text-align:center;padding:22px 18px;color:var(--muted);font-size:13px;line-height:1.7}
+    .action-btns{display:flex;gap:4px;flex-shrink:0}
+    .action-btn{background:none;border:none;color:var(--pink);font-size:13px;font-family:'Vazirmatn',sans-serif;cursor:pointer;padding:4px 7px;border-radius:6px}
+    .action-btn.del{color:var(--red)}
+    .error-msg{color:var(--red);font-size:12px;text-align:center;min-height:18px}
+    /* Attendance grid */
+    .att-table{width:100%;border-collapse:collapse;font-size:11px}
+    .att-table th,.att-table td{padding:6px 4px;text-align:center;border-bottom:.5px solid var(--border)}
+    .att-table th{color:var(--muted);font-weight:500;font-size:10px}
+    .att-table td:first-child,.att-table th:first-child{text-align:right;font-size:12px}
+    .att-cell{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:700;border:.5px solid #e5e5e5;background:#fafafa;color:#ccc}
+    .att-cell.present{background:var(--green-light);color:#0F6E56;border-color:#bfe8d8}
+    .att-cell.absent{background:var(--red-light);color:var(--red);border-color:#f3c9c9}
+    .class-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;background:var(--amber-light);color:var(--amber);font-weight:500}
+    .import-box{border:1.5px dashed #ddd;border-radius:14px;padding:18px;text-align:center;font-size:12px;color:var(--muted)}
+    .import-box input[type=file]{margin-top:10px;font-size:11px;width:100%}
+    .seg{display:flex;background:#f0f0f0;border-radius:10px;padding:3px;gap:3px}
+    .seg button{flex:1;border:none;background:none;border-radius:8px;padding:8px;font-size:12px;font-family:'Vazirmatn',sans-serif;cursor:pointer;color:var(--muted)}
+    .seg button.active{background:white;color:var(--pink);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="status-bar"></div>
+
+  <!-- ══════════ LOGIN ══════════ -->
+  <div class="screen active" id="screen-login">
+    <div style="background:var(--pink);padding:26px 20px 22px;color:white;text-align:center">
+      <svg width="80" height="80" viewBox="0 0 200 200" style="display:block;margin:0 auto 10px">
+        <path d="M60 170 Q55 140 60 120 Q50 90 55 70 Q60 40 80 35 Q95 30 105 40 Q120 30 135 40 Q150 55 145 80 Q155 100 145 120 Q148 145 140 170 Z" fill="white" opacity=".92"/>
+        <path d="M100 35 Q110 10 130 5 Q140 3 138 15 Q136 25 120 30" fill="white" opacity=".92"/>
+        <ellipse cx="130" cy="8" rx="5" ry="7" fill="white" opacity=".9"/>
+        <circle cx="88" cy="100" r="5" fill="#E8198B" opacity=".7"/>
+        <circle cx="112" cy="100" r="5" fill="#E8198B" opacity=".7"/>
+        <path d="M93 113 Q100 119 107 113" fill="none" stroke="#E8198B" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <g transform="translate(62,138) scale(0.36)">
+          <path d="M30 100 Q25 80 30 65 Q35 45 55 42 Q70 38 80 50 Q90 42 100 50 Q108 62 105 80 Q110 95 100 110 Q95 125 60 128 Z" fill="white" opacity=".75"/>
+          <path d="M60 42 Q65 25 75 22 Q82 20 80 30 Q78 38 70 42" fill="white" opacity=".75"/>
+        </g>
+        <polygon points="68,38 64,24 74,24" fill="#FFE600"/>
+        <polygon points="53,60 48,47 58,47" fill="#00C8D4"/>
+      </svg>
+      <div style="font-size:19px;font-weight:700">آکادمی بازی و مهارت بوم</div>
+      <div style="font-size:12px;opacity:.8;margin-top:4px">سامانه مدیریت آموزشی</div>
+    </div>
+    <div class="login-wrap">
+      <div style="font-size:13px;color:var(--muted);text-align:center">ورود به عنوان</div>
+      <button class="role-btn" onclick="showLoginModal('admin')">
+        <div class="role-icon" style="background:var(--pink-light)">🛡️</div>
+        <div><div class="role-title">مدیر</div><div class="role-sub">دسترسی کامل به همه بخش‌ها</div></div>
+        <span style="margin-right:auto;color:#ccc">‹</span>
+      </button>
+      <button class="role-btn" onclick="showLoginModal('teacher')">
+        <div class="role-icon" style="background:#e0f0ff">👨‍🏫</div>
+        <div><div class="role-title">استاد / مربی</div><div class="role-sub">مدیریت دانش‌آموزان و کلاس‌های خود</div></div>
+        <span style="margin-right:auto;color:#ccc">‹</span>
+      </button>
+      <button class="role-btn" onclick="showLoginModal('student')">
+        <div class="role-icon" style="background:var(--green-light)">🎓</div>
+        <div><div class="role-title">دانش‌آموز</div><div class="role-sub">مشاهده نمرات و پیام‌ها</div></div>
+        <span style="margin-right:auto;color:#ccc">‹</span>
+      </button>
+      <button class="role-btn" onclick="showLoginModal('parent')">
+        <div class="role-icon" style="background:var(--amber-light)">❤️</div>
+        <div><div class="role-title">والدین</div><div class="role-sub">گزارش، پیام مالی و ارتباط</div></div>
+        <span style="margin-right:auto;color:#ccc">‹</span>
+      </button>
+      <div style="font-size:11px;color:#ccc;text-align:center;margin-top:4px">نسخه ۳.۰ · اکادمی بوم</div>
+    </div>
+  </div>
+
+  <!-- ══════════ ADMIN ══════════ -->
+  <div class="screen" id="screen-admin">
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div style="font-size:11px;opacity:.8;margin-bottom:3px">مدیریت کل</div>
+          <h1>آکادمی بوم</h1>
+          <p id="admin-date"></p>
+        </div>
+        <svg width="44" height="44" viewBox="0 0 200 200">
+          <path d="M60 170 Q55 140 60 120 Q50 90 55 70 Q60 40 80 35 Q95 30 105 40 Q120 30 135 40 Q150 55 145 80 Q155 100 145 120 Q148 145 140 170 Z" fill="white" opacity=".85"/>
+          <path d="M100 35 Q110 10 130 5 Q140 3 138 15 Q136 25 120 30" fill="white" opacity=".85"/>
+          <circle cx="88" cy="100" r="4" fill="#E8198B" opacity=".6"/>
+          <circle cx="112" cy="100" r="4" fill="#E8198B" opacity=".6"/>
+          <polygon points="66,40 62,27 72,27" fill="#FFE600"/>
+          <polygon points="52,61 47,49 57,49" fill="#00C8D4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="tabs" id="admin-tabs">
+      <button class="tab-btn active" onclick="adminTab('overview',this)">خلاصه</button>
+      <button class="tab-btn" onclick="adminTab('classes',this)">کلاس‌ها</button>
+      <button class="tab-btn" onclick="adminTab('teachers',this)">اساتید</button>
+      <button class="tab-btn" onclick="adminTab('students',this)">دانش‌آموزان</button>
+      <button class="tab-btn" onclick="adminTab('attendance',this)">حضورغیاب</button>
+      <button class="tab-btn" onclick="adminTab('finance',this)">مالی</button>
+      <button class="tab-btn" onclick="adminTab('messages',this)">پیام‌ها</button>
+    </div>
+
+    <!-- overview -->
+    <div class="content" id="admin-overview">
+      <div class="stat-grid" id="admin-stats"></div>
+      <div class="card" id="admin-alerts"></div>
+      <button class="btn btn-amber" onclick="adminTab('classes',null)">📚 مدیریت کلاس‌ها</button>
+      <button class="btn btn-blue" onclick="adminTab('teachers',null)">👨‍🏫 مدیریت اساتید</button>
+      <button class="btn btn-pink" onclick="adminTab('students',null)">👥 مدیریت دانش‌آموزان</button>
+      <button class="btn btn-outline" onclick="adminTab('messages',null)">📨 پیام‌ها</button>
+    </div>
+
+    <!-- classes -->
+    <div class="content" id="admin-classes" style="display:none">
+      <button class="btn btn-amber" onclick="openAddClass()">➕ افزودن کلاس جدید</button>
+      <div class="card">
+        <div class="card-title">📚 لیست کلاس‌ها</div>
+        <div id="class-list"></div>
+      </div>
+    </div>
+
+    <!-- teachers -->
+    <div class="content" id="admin-teachers" style="display:none">
+      <button class="btn btn-blue" onclick="openAddTeacher()">➕ افزودن استاد جدید</button>
+      <div class="card">
+        <div class="card-title">👨‍🏫 لیست اساتید</div>
+        <div id="teacher-list"></div>
+      </div>
+    </div>
+
+    <!-- students -->
+    <div class="content" id="admin-students" style="display:none">
+      <button class="btn btn-pink" onclick="openAddStudent('admin')">➕ ثبت دانش‌آموز جدید</button>
+      <div class="card import-box">
+        📥 وارد کردن از اکسل
+        <input type="file" id="excel-import-input" accept=".xlsx,.xls,.xlsm" onchange="handleExcelImport(event)">
+      </div>
+      <div class="card" style="padding:10px 14px">
+        <button class="action-btn" onclick="exportStudentsExcel()">📤 خروجی اکسل دانش‌آموزان</button>
+      </div>
+      <div class="field-group">
+        <select id="admin-student-filter" onchange="renderAdminStudentList()">
+          <option value="">همه کلاس‌ها</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 همه دانش‌آموزان</div>
+        <div id="admin-student-list"></div>
+      </div>
+    </div>
+
+    <!-- attendance -->
+    <div class="content" id="admin-attendance" style="display:none">
+      <div class="field-group">
+        <div class="field-label">انتخاب کلاس:</div>
+        <select id="att-class-select" onchange="renderAttendanceTable('admin')"></select>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="card-title">📅 حضورغیاب جلسات</div>
+        <div id="att-table-wrap-admin"></div>
+        <button class="btn btn-pink btn-sm" style="margin-top:10px" onclick="addSession('admin')">➕ افزودن جلسه جدید</button>
+      </div>
+    </div>
+
+    <!-- finance -->
+    <div class="content" id="admin-finance" style="display:none">
+      <div class="stat-grid" id="finance-stats"></div>
+      <div class="card">
+        <div class="card-title">💰 ثبت پرداخت جدید</div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">دانش‌آموز:</div>
+          <select id="fin-student"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div class="field-group">
+            <div class="field-label">ماه</div>
+            <select id="fin-month">
+              <option>فروردین</option><option>اردیبهشت</option><option>خرداد</option><option>تیر</option>
+              <option>مرداد</option><option>شهریور</option><option>مهر</option><option>آبان</option>
+              <option>آذر</option><option>دی</option><option>بهمن</option><option>اسفند</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">مبلغ (تومان)</div>
+            <input type="text" id="fin-amount" placeholder="2500000">
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">وضعیت</div>
+          <select id="fin-status">
+            <option value="paid">پرداخت شده</option>
+            <option value="pending">در انتظار</option>
+          </select>
+        </div>
+        <button class="btn btn-pink" onclick="addPayment()">💾 ثبت پرداخت</button>
+      </div>
+      <div class="card" style="padding:10px 14px">
+        <button class="action-btn" onclick="exportFinanceExcel()">📤 خروجی اکسل صورت‌وضعیت مالی</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 تاریخچه پرداخت‌ها</div>
+        <div id="finance-history"></div>
+      </div>
+    </div>
+
+    <!-- messages -->
+    <div class="content" id="admin-messages" style="display:none">
+      <div class="card">
+        <div class="card-title">📨 ارسال پیام</div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">گیرنده:</div>
+          <select id="msg-recipient">
+            <option value="all">همه والدین</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">نوع:</div>
+          <select id="msg-type">
+            <option value="report">📊 گزارش</option>
+            <option value="financial">💰 مالی</option>
+            <option value="general">📢 عمومی</option>
+          </select>
+        </div>
+        <textarea id="msg-text" placeholder="متن پیام..."></textarea>
+        <button class="btn btn-pink" style="margin-top:10px" onclick="sendMessage()">📤 ارسال</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📥 پیام‌های دریافتی</div>
+        <div id="inbox-list"></div>
+      </div>
+    </div>
+
+    <div class="nav-bottom">
+      <button class="nav-btn active" id="anav0" onclick="adminTab('overview',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>خانه
+      </button>
+      <button class="nav-btn" id="anav1" onclick="adminTab('classes',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 5.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>کلاس‌ها
+      </button>
+      <button class="nav-btn" id="anav2" onclick="adminTab('students',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>دانش‌آموزان
+      </button>
+      <button class="nav-btn" id="anav3" onclick="adminTab('attendance',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>حضور
+      </button>
+      <button class="nav-btn" id="anav4" onclick="adminTab('finance',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>مالی
+      </button>
+      <button class="nav-btn" onclick="logout()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>خروج
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ TEACHER ══════════ -->
+  <div class="screen" id="screen-teacher">
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div style="font-size:11px;opacity:.8;margin-bottom:3px">پنل استاد</div>
+          <h1 id="tea-name-header">---</h1>
+          <p id="tea-subject-header">آکادمی بوم</p>
+        </div>
+        <div id="tea-avatar" style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white"></div>
+      </div>
+    </div>
+    <div class="tabs" id="teacher-tabs">
+      <button class="tab-btn active" onclick="teacherTab('students',this)">دانش‌آموزان</button>
+      <button class="tab-btn" onclick="teacherTab('attendance',this)">حضورغیاب</button>
+      <button class="tab-btn" onclick="teacherTab('finance',this)">مالی</button>
+      <button class="tab-btn" onclick="teacherTab('messages',this)">پیام‌ها</button>
+      <button class="tab-btn" onclick="teacherTab('report',this)">ارسال گزارش</button>
+    </div>
+    <div class="content" id="teacher-students">
+      <button class="btn btn-pink" onclick="openAddStudent('teacher')">➕ ثبت دانش‌آموز جدید</button>
+      <div class="card">
+        <div class="card-title">👥 دانش‌آموزان من</div>
+        <div id="teacher-student-list"></div>
+      </div>
+    </div>
+    <div class="content" id="teacher-attendance" style="display:none">
+      <div class="field-group">
+        <div class="field-label">انتخاب کلاس:</div>
+        <select id="att-class-select-teacher" onchange="renderAttendanceTable('teacher')"></select>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="card-title">📅 حضورغیاب جلسات</div>
+        <div id="att-table-wrap-teacher"></div>
+        <button class="btn btn-pink btn-sm" style="margin-top:10px" onclick="addSession('teacher')">➕ افزودن جلسه جدید</button>
+      </div>
+    </div>
+    <div class="content" id="teacher-finance" style="display:none">
+      <div class="stat-grid" id="teacher-finance-stats"></div>
+      <div class="card">
+        <div class="card-title">💰 ثبت پرداخت جدید</div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">دانش‌آموز:</div>
+          <select id="tea-fin-student"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div class="field-group">
+            <div class="field-label">ماه</div>
+            <select id="tea-fin-month">
+              <option>فروردین</option><option>اردیبهشت</option><option>خرداد</option><option>تیر</option>
+              <option>مرداد</option><option>شهریور</option><option>مهر</option><option>آبان</option>
+              <option>آذر</option><option>دی</option><option>بهمن</option><option>اسفند</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">مبلغ (تومان)</div>
+            <input type="text" id="tea-fin-amount" placeholder="2500000">
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">وضعیت</div>
+          <select id="tea-fin-status">
+            <option value="paid">پرداخت شده</option>
+            <option value="pending">در انتظار</option>
+          </select>
+        </div>
+        <button class="btn btn-pink" onclick="teacherAddPayment()">💾 ثبت پرداخت</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 تاریخچه پرداخت‌ها</div>
+        <div id="teacher-finance-history"></div>
+      </div>
+    </div>
+    <div class="content" id="teacher-messages" style="display:none">
+      <div class="card">
+        <div class="card-title">📥 پیام‌های والدین</div>
+        <div id="teacher-inbox"></div>
+      </div>
+    </div>
+    <div class="content" id="teacher-report" style="display:none">
+      <div class="card">
+        <div class="card-title">📊 ارسال گزارش به والدین</div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">دانش‌آموز:</div>
+          <select id="tea-msg-recipient"></select>
+        </div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">نوع:</div>
+          <select id="tea-msg-type">
+            <option value="report">📊 گزارش پیشرفت</option>
+            <option value="financial">💰 یادآوری مالی</option>
+            <option value="general">📢 اطلاع‌رسانی</option>
+          </select>
+        </div>
+        <textarea id="tea-msg-text" placeholder="متن پیام..."></textarea>
+        <button class="btn btn-pink" style="margin-top:10px" onclick="teacherSendMsg()">📤 ارسال</button>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-btn active" id="tnav0" onclick="teacherTab('students',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>دانش‌آموزان
+      </button>
+      <button class="nav-btn" id="tnav1" onclick="teacherTab('attendance',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>حضور
+      </button>
+      <button class="nav-btn" id="tnav2" onclick="teacherTab('finance',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>مالی
+      </button>
+      <button class="nav-btn" id="tnav3" onclick="teacherTab('messages',null)">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>پیام‌ها
+      </button>
+      <button class="nav-btn" onclick="logout()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>خروج
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ STUDENT ══════════ -->
+  <div class="screen" id="screen-student">
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div style="font-size:11px;opacity:.8;margin-bottom:3px">پروفایل دانش‌آموز</div>
+          <h1 id="stu-name-header">---</h1>
+          <p id="stu-group-header">آکادمی بوم</p>
+        </div>
+        <div id="stu-avatar-header" style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white"></div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-val" id="stu-score">---</div><div class="stat-lbl">میانگین نمره</div></div>
+        <div class="stat-box"><div class="stat-val" id="stu-attend">---</div><div class="stat-lbl">درصد حضور</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 سوابق حضور</div>
+        <div id="stu-attendance-history"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💬 پیام‌های من</div>
+        <div id="stu-messages"></div>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-btn active"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>خانه</button>
+      <button class="nav-btn" onclick="logout()"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>خروج</button>
+    </div>
+  </div>
+
+  <!-- ══════════ PARENT ══════════ -->
+  <div class="screen" id="screen-parent">
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div style="font-size:11px;opacity:.8;margin-bottom:3px">پورتال والدین</div>
+          <h1 id="par-name-header">---</h1>
+          <p id="par-student-header">آکادمی بوم</p>
+        </div>
+        <span class="badge" style="background:rgba(255,255,255,.25);color:white;padding:6px 12px" id="par-group-badge"></span>
+      </div>
+    </div>
+    <div class="content">
+      <div id="par-financial-alert"></div>
+      <div class="card" id="par-report-card"></div>
+      <div class="card">
+        <div class="card-title">📅 حضور و غیاب</div>
+        <div id="par-attendance-history"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 سوابق مالی</div>
+        <div id="par-finance-history"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💬 ارتباط با مربی</div>
+        <div id="par-messages"></div>
+        <div class="msg-input-row">
+          <input type="text" id="par-msg-input" placeholder="پیام به مربی...">
+          <button onclick="parentSendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="nav-btn active"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>خانه</button>
+      <button class="nav-btn" onclick="logout()"><svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>خروج</button>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: ورود ══════════ -->
+  <div class="modal-overlay" id="modal-login">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modal-login')">✕</button>
+      <div class="modal-title" id="login-modal-title">ورود</div>
+      <div id="login-select-wrap" style="display:none">
+        <div class="field-label">انتخاب کنید:</div>
+        <select id="login-select" style="margin-bottom:12px"></select>
+      </div>
+      <div class="field-label">رمز عبور:</div>
+      <input type="password" id="login-password" placeholder="رمز عبور را وارد کنید" onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="error-msg" id="login-error"></div>
+      <button class="btn btn-pink" onclick="doLogin()">ورود</button>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: کلاس ══════════ -->
+  <div class="modal-overlay" id="modal-class">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modal-class')">✕</button>
+      <div class="modal-title" id="modal-class-title">افزودن کلاس</div>
+      <input type="hidden" id="edit-class-id">
+      <div class="field-group">
+        <div class="field-label">نام کلاس *</div>
+        <input type="text" id="cf-name" placeholder="مثال: زبان، زومبا، کمپ">
+      </div>
+      <div class="field-group">
+        <div class="field-label">استاد مسئول</div>
+        <select id="cf-teacher"><option value="">بدون استاد</option></select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">توضیحات</div>
+        <input type="text" id="cf-desc" placeholder="توضیح کوتاه درباره کلاس">
+      </div>
+      <button class="btn btn-amber" onclick="saveClass()">💾 ذخیره</button>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: استاد ══════════ -->
+  <div class="modal-overlay" id="modal-teacher">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modal-teacher')">✕</button>
+      <div class="modal-title" id="modal-teacher-title">افزودن استاد</div>
+      <input type="hidden" id="edit-teacher-id">
+      <div class="field-group">
+        <div class="field-label">نام و نام خانوادگی *</div>
+        <input type="text" id="tf-name" placeholder="مثال: خانم احمدی">
+      </div>
+      <div class="field-group">
+        <div class="field-label">رشته / تخصص</div>
+        <input type="text" id="tf-subject" placeholder="مثال: زبان انگلیسی">
+      </div>
+      <div class="field-group">
+        <div class="field-label">شماره تماس</div>
+        <input type="text" id="tf-phone" placeholder="09xxxxxxxxx">
+      </div>
+      <div class="field-group">
+        <div class="field-label">رمز عبور *</div>
+        <input type="password" id="tf-pass" placeholder="رمز ورود استاد">
+      </div>
+      <button class="btn btn-blue" onclick="saveTeacher()">💾 ذخیره</button>
+    </div>
+  </div>
+
+  <!-- ══════════ MODAL: دانش‌آموز ══════════ -->
+  <div class="modal-overlay" id="modal-student">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modal-student')">✕</button>
+      <div class="modal-title" id="modal-student-title">ثبت دانش‌آموز</div>
+      <input type="hidden" id="edit-student-id">
+      <div class="field-group">
+        <div class="field-label">نام و نام خانوادگی *</div>
+        <input type="text" id="sf-name" placeholder="مثال: علی رضایی">
+      </div>
+      <div class="field-group">
+        <div class="field-label">کلاس *</div>
+        <select id="sf-class"></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field-group">
+          <div class="field-label">سن</div>
+          <input type="number" id="sf-age" placeholder="۸" min="3" max="18">
+        </div>
+        <div class="field-group">
+          <div class="field-label">وضعیت</div>
+          <select id="sf-status">
+            <option value="active">فعال</option>
+            <option value="absent">غیبت</option>
+            <option value="debt">شهریه</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">نام والدین</div>
+        <input type="text" id="sf-parent" placeholder="مثال: خانم رضایی">
+      </div>
+      <div class="field-group">
+        <div class="field-label">شماره والدین</div>
+        <input type="text" id="sf-phone" placeholder="09xxxxxxxxx">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field-group">
+          <div class="field-label">میانگین نمره</div>
+          <input type="number" id="sf-score" placeholder="18" min="0" max="20" step="0.5">
+        </div>
+        <div class="field-group">
+          <div class="field-label">درصد حضور</div>
+          <input type="number" id="sf-attend" placeholder="95" min="0" max="100">
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">شهریه (تومان)</div>
+        <input type="text" id="sf-fee" placeholder="2500000">
+      </div>
+      <div class="field-group">
+        <div class="field-label">رمز عبور دانش‌آموز *</div>
+        <input type="password" id="sf-pass" placeholder="رمز ورود دانش‌آموز">
+      </div>
+      <button class="btn btn-pink" onclick="saveStudent()">💾 ذخیره</button>
+    </div>
+  </div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ── STORAGE ──
+const S = { get:(k,d)=>{ try{const v=localStorage.getItem('boom_'+k);return v?JSON.parse(v):d}catch(e){return d} }, set:(k,v)=>{ try{localStorage.setItem('boom_'+k,JSON.stringify(v))}catch(e){} } };
+
+// ── SEED DATA (real data extracted from academy's Excel files, loaded once) ──
+const SEED = {"lang_students": [{"name": "ایلیا نسترن", "class": "زبان", "teacher": "مونا", "fee": 4400000}, {"name": "رادمهر رحیمی", "class": "زبان", "teacher": "درسا", "fee": 2800000}, {"name": "ایلین", "class": "زبان", "teacher": "درسا", "fee": 2800000}, {"name": "رزانا انتشاری", "class": "زبان", "teacher": "درسا", "fee": 2800000}, {"name": "بهراد باقری", "class": "زبان", "teacher": "درسا", "fee": 2800000}, {"name": "یحیی همتیان", "class": "زبان", "teacher": "درسا", "fee": 2800000}, {"name": "نیکداد بلوچی", "class": "زبان", "teacher": "مونا", "fee": 2800000}, {"name": "اریا نسترن", "class": "زبان", "teacher": "مونا", "fee": 2800000}, {"name": "محمد طاها دهقانی", "class": "زبان", "teacher": "مونا", "fee": 2800000}, {"name": "ماهور شریف", "class": "زبان", "teacher": "مونا", "fee": 2800000}, {"name": "ایلیا کسایی", "class": "زبان", "teacher": "مونا", "fee": 3600000}, {"name": "امیر علی رحیمی", "class": "زبان", "teacher": "درسا", "fee": 3600000}, {"name": "سامیار ابوطالبی", "class": "زبان", "teacher": "مونا", "fee": 3600000}, {"name": "نیکان", "class": "زبان", "teacher": null, "fee": null}, {"name": "نیل اسکندری", "class": "زبان", "teacher": "یگانه", "fee": 1800000}, {"name": "شمین ناصری", "class": "زبان", "teacher": "یگانه", "fee": 1800000}, {"name": "رسا غفوری", "class": "زبان", "teacher": "مونا", "fee": 3600000}, {"name": "رایان قدم پور", "class": "زبان", "teacher": "مونا", "fee": 3600000}, {"name": "امیر علی نیک بخش", "class": "زبان", "teacher": "مونا", "fee": 4400000}, {"name": "نفس زمانی", "class": "زبان", "teacher": "مونا", "fee": 3200000}, {"name": "صبا صالحی راد", "class": "زبان", "teacher": "مونا", "fee": 3200000}, {"name": "سامیار صفری", "class": "زبان", "teacher": null, "fee": null}, {"name": "سورنا سیاران", "class": "زبان", "teacher": null, "fee": null}, {"name": "سلنا عباسی", "class": "زبان", "teacher": "یگانه", "fee": 4400000}, {"name": "ویهان", "class": "زبان", "teacher": "مونا", "fee": 3200000}, {"name": "رایان عفیفیان", "class": "زبان", "teacher": "درسا", "fee": 3600000}, {"name": "مهرسانا", "class": "زبان", "teacher": "یگانه", "fee": 550000}, {"name": "اریا میگلی", "class": "زبان", "teacher": "یگانه", "fee": 1600000}], "camp1": {"dates": ["تاریخ ۱۰/۳/۰۵", "تاریخ ۱۲/۳/۰۵", "تاریخ ۱۷/۳/۰۵", "تاریخ ۱۹/۳/۰۵"], "students": [{"name": "ایلیا کسایی", "class": "کمپ", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "آریا تجلی", "class": "کمپ", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "امیرعلی رحیمی", "class": "کمپ", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "سامیار ابوطالب", "class": "کمپ", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "رایان", "class": "کمپ", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "کارینا", "class": "کمپ", "sessions": ["ح", "ح", "ح", "غ"]}, {"name": "نیکداد بلوچی", "class": "کمپ", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "لنیا کسایی", "class": "کمپ", "sessions": ["غ", "ح", "ح", "غ"]}, {"name": "مهرسا", "class": "کمپ", "sessions": [null, "ح", "ح", "ح"]}, {"name": "دایانا", "class": "کمپ", "sessions": [null, null, "ح", "غ"]}, {"name": "مانی", "class": "کمپ", "sessions": [null, null, null, "ح"]}, {"name": "بهراد", "class": "کمپ", "sessions": [null, null, null, "ح"]}]}, "camp2": {"dates": ["تاریخ ۱۱/۳/۰۵", "تاریخ 13/3/05", "تاریخ 18/3/05", "تاریخ 20/3/05"], "students": [{"name": "رادمهر", "class": "کمپ ۲", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "سامیار", "class": "کمپ ۲", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "نفس", "class": "کمپ ۲", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "بردیا", "class": "کمپ ۲", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "بهراد", "class": "کمپ ۲", "sessions": ["ح", "ح", "ح", "ح"]}, {"name": "صبا", "class": "کمپ ۲", "sessions": ["ح", "ح", "ح", "ح"]}]}};
+
+function buildSeedIfEmpty() {
+  if (S.get('seeded', false)) return;
+
+  let classes = [];
+  let teachers = [];
+  let students = [];
+  let attendance = []; // {id, classId, date, label, records:{studentId: 'present'|'absent'}}
+
+  // Teachers from لغت roster
+  const teacherNames = [...new Set(SEED.lang_students.map(s=>s.teacher).filter(Boolean))];
+  const teacherMap = {};
+  teacherNames.forEach(name => {
+    const id = 't_' + name.replace(/\s/g,'');
+    teacherMap[name] = id;
+    teachers.push({ id, name, subject:'زبان', phone:'', password:'1234' });
+  });
+
+  // Classes: زبان, کمپ, کمپ ۲
+  const classZaban = { id:'c_zaban', name:'زبان', teacherId: teacherMap['مونا']||'', desc:'کلاس آموزش زبان انگلیسی' };
+  const classCamp1 = { id:'c_camp1', name:'کمپ', teacherId:'', desc:'کمپ تابستانی - گروه ۱' };
+  const classCamp2 = { id:'c_camp2', name:'کمپ ۲', teacherId:'', desc:'کمپ تابستانی - گروه ۲' };
+  classes = [classZaban, classCamp1, classCamp2];
+
+  // Students - زبان class
+  SEED.lang_students.forEach((s, idx) => {
+    students.push({
+      id: 's_zaban_' + idx,
+      name: s.name,
+      classId: classZaban.id,
+      age: '',
+      status: 'active',
+      parentName: '',
+      phone: '',
+      score: '',
+      attend: '',
+      fee: s.fee || '',
+      password: '1234',
+      parentPassword: '1234',
+      teacherId: s.teacher ? teacherMap[s.teacher] : null
+    });
+  });
+
+  // Students - کمپ class with attendance
+  const camp1Records = {};
+  SEED.camp1.students.forEach((s, idx) => {
+    const id = 's_camp1_' + idx;
+    students.push({ id, name:s.name, classId:classCamp1.id, age:'', status:'active', parentName:'', phone:'', score:'', attend:'', fee:'', password:'1234', parentPassword:'1234', teacherId:null });
+  });
+  SEED.camp1.dates.forEach((dateLabel, sessionIdx) => {
+    const records = {};
+    SEED.camp1.students.forEach((s, idx) => {
+      const val = s.sessions[sessionIdx];
+      if (val === 'ح') records['s_camp1_'+idx] = 'present';
+      else if (val === 'غ') records['s_camp1_'+idx] = 'absent';
+    });
+    attendance.push({ id:'att_camp1_'+sessionIdx, classId:classCamp1.id, date:dateLabel, label:'جلسه '+(sessionIdx+1), records });
+  });
+
+  // Students - کمپ ۲ class with attendance
+  SEED.camp2.students.forEach((s, idx) => {
+    const id = 's_camp2_' + idx;
+    students.push({ id, name:s.name, classId:classCamp2.id, age:'', status:'active', parentName:'', phone:'', score:'', attend:'', fee:'', password:'1234', parentPassword:'1234', teacherId:null });
+  });
+  SEED.camp2.dates.forEach((dateLabel, sessionIdx) => {
+    const records = {};
+    SEED.camp2.students.forEach((s, idx) => {
+      const val = s.sessions[sessionIdx];
+      if (val === 'ح') records['s_camp2_'+idx] = 'present';
+      else if (val === 'غ') records['s_camp2_'+idx] = 'absent';
+    });
+    attendance.push({ id:'att_camp2_'+sessionIdx, classId:classCamp2.id, date:dateLabel, label:'جلسه '+(sessionIdx+1), records });
+  });
+
+  S.set('classes', classes);
+  S.set('teachers', teachers);
+  S.set('students', students);
+  S.set('attendance', attendance);
+  S.set('messages', []);
+  S.set('payments', []);
+  S.set('seeded', true);
+}
+buildSeedIfEmpty();
+
+// ── STATE ──
+let classes = S.get('classes', []);
+let teachers = S.get('teachers', []);
+let students = S.get('students', []);
+let messages = S.get('messages', []);
+let payments = S.get('payments', []);
+let attendance = S.get('attendance', []);
+let currentUser = null;
+
+const ADMIN_PASS = S.get('admin_pass', '1234');
+
+// ── HELPERS ──
+const initials = n => { if(!n)return'?'; const p=n.trim().split(' '); return p.length>1?p[0][0]+' '+p[1][0]:p[0].substring(0,2); };
+const statusBadge = s => ({active:'badge-green',absent:'badge-amber',debt:'badge-red'}[s]||'badge-green');
+const statusLabel = s => ({active:'فعال',absent:'غیبت',debt:'شهریه'}[s]||'فعال');
+const now = () => new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+const className = id => classes.find(c=>c.id===id)?.name || '---';
+const teacherName = id => teachers.find(t=>t.id===id)?.name || '---';
+
+// ── MODAL ──
+const openModal = id => document.getElementById(id).classList.add('open');
+const closeModal = id => document.getElementById(id).classList.remove('open');
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+// ── LOGIN FLOW ──
+let loginRole = '';
+function showLoginModal(role) {
+  loginRole = role;
+  document.getElementById('login-error').textContent = '';
+  document.getElementById('login-password').value = '';
+  const selectWrap = document.getElementById('login-select-wrap');
+  const sel = document.getElementById('login-select');
+
+  if (role === 'admin') {
+    document.getElementById('login-modal-title').textContent = '🛡️ ورود مدیر';
+    selectWrap.style.display = 'none';
+  } else if (role === 'teacher') {
+    document.getElementById('login-modal-title').textContent = '👨‍🏫 ورود استاد';
+    selectWrap.style.display = 'block';
+    sel.innerHTML = '<option value="">انتخاب کنید...</option>' + teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  } else if (role === 'student') {
+    document.getElementById('login-modal-title').textContent = '🎓 ورود دانش‌آموز';
+    selectWrap.style.display = 'block';
+    sel.innerHTML = '<option value="">انتخاب کنید...</option>' + students.map(s => `<option value="${s.id}">${s.name} — ${className(s.classId)}</option>`).join('');
+  } else if (role === 'parent') {
+    document.getElementById('login-modal-title').textContent = '❤️ ورود والدین';
+    selectWrap.style.display = 'block';
+    sel.innerHTML = '<option value="">انتخاب کنید...</option>' + students.map(s => `<option value="${s.id}">${s.parentName||'والدین '+s.name} (${s.name})</option>`).join('');
+  }
+  openModal('modal-login');
+  setTimeout(() => document.getElementById('login-password').focus(), 300);
+}
+
+function doLogin() {
+  const pass = document.getElementById('login-password').value;
+  const selId = document.getElementById('login-select').value;
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+
+  if (loginRole === 'admin') {
+    if (pass !== ADMIN_PASS) { errEl.textContent = '❌ رمز اشتباه است'; return; }
+    currentUser = { role:'admin', name:'مدیر' };
+    closeModal('modal-login');
+    renderAdmin();
+    showScreen('admin');
+  } else if (loginRole === 'teacher') {
+    if (!selId) { errEl.textContent = 'لطفاً استاد را انتخاب کنید'; return; }
+    const t = teachers.find(x => x.id === selId);
+    if (!t || pass !== t.password) { errEl.textContent = '❌ رمز اشتباه است'; return; }
+    currentUser = { role:'teacher', id: t.id, name: t.name };
+    closeModal('modal-login');
+    renderTeacher();
+    showScreen('teacher');
+  } else if (loginRole === 'student') {
+    if (!selId) { errEl.textContent = 'لطفاً نام خود را انتخاب کنید'; return; }
+    const s = students.find(x => x.id === selId);
+    if (!s || pass !== s.password) { errEl.textContent = '❌ رمز اشتباه است'; return; }
+    currentUser = { role:'student', id: s.id, name: s.name };
+    closeModal('modal-login');
+    renderStudent(s.id);
+    showScreen('student');
+  } else if (loginRole === 'parent') {
+    if (!selId) { errEl.textContent = 'لطفاً فرزند خود را انتخاب کنید'; return; }
+    const s = students.find(x => x.id === selId);
+    if (!s || pass !== s.parentPassword) { errEl.textContent = '❌ رمز اشتباه است'; return; }
+    currentUser = { role:'parent', studentId: s.id, name: s.parentName||'والدین' };
+    closeModal('modal-login');
+    renderParent(s.id);
+    showScreen('parent');
+  }
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+function logout() { currentUser = null; showScreen('login'); }
+
+// ── ADMIN ──
+function renderAdmin() {
+  document.getElementById('admin-date').textContent = new Date().toLocaleDateString('fa-IR');
+  renderAdminOverview();
+  renderClassList();
+  renderTeacherList();
+  renderAdminStudentList();
+  renderAdminMessages();
+  populateMsgRecipient();
+  populateClassFilter();
+  populateAttClassSelect('admin');
+}
+
+function adminTab(tab, btn) {
+  ['overview','classes','teachers','students','attendance','finance','messages'].forEach(k => {
+    const el = document.getElementById('admin-'+k);
+    if(el) el.style.display = k===tab?'flex':'none';
+  });
+  document.querySelectorAll('#admin-tabs .tab-btn').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('#screen-admin .nav-btn').forEach(b=>b.classList.remove('active'));
+  const idx = {overview:0,classes:1,students:2,attendance:3,finance:4}[tab];
+  if(idx!==undefined) document.querySelectorAll('#screen-admin .nav-btn')[idx]?.classList.add('active');
+  if(tab==='finance') renderFinance();
+  if(tab==='attendance') { populateAttClassSelect('admin'); renderAttendanceTable('admin'); }
+  if(tab==='classes') renderClassList();
+}
+
+function renderAdminOverview() {
+  const unread = messages.filter(m=>m.from==='parent'&&!m.read).length;
+  const debt = students.filter(s=>s.status==='debt').length;
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${classes.length}</div><div class="stat-lbl">کلاس‌ها</div></div>
+    <div class="stat-box"><div class="stat-val">${teachers.length}</div><div class="stat-lbl">اساتید</div></div>
+    <div class="stat-box"><div class="stat-val">${students.length}</div><div class="stat-lbl">دانش‌آموزان</div></div>
+    <div class="stat-box"><div class="stat-val">${unread}</div><div class="stat-lbl">پیام جدید</div></div>
+  `;
+  let a = '<div class="card-title">🔔 اعلان‌ها</div>';
+  if(debt>0) a+=`<div class="notif notif-amber" style="margin-bottom:8px">💰 ${debt} دانش‌آموز شهریه معوق دارند</div>`;
+  if(unread>0) a+=`<div class="notif notif-pink" style="margin-bottom:8px">💬 ${unread} پیام جدید از والدین</div>`;
+  if(!debt&&!unread) a+=`<div class="notif notif-green">✅ همه چیز عالی است!</div>`;
+  document.getElementById('admin-alerts').innerHTML = a;
+}
+
+// ── CLASSES ──
+function renderClassList() {
+  const el = document.getElementById('class-list');
+  if(!classes.length){ el.innerHTML='<div class="empty-state">هنوز کلاسی ثبت نشده</div>'; return; }
+  el.innerHTML = classes.map(c=>{
+    const count = students.filter(s=>s.classId===c.id).length;
+    return `
+    <div class="row">
+      <div class="avatar class">📚</div>
+      <div class="info"><div class="info-name">${c.name}</div><div class="info-sub">${count} دانش‌آموز ${c.teacherId?'· '+teacherName(c.teacherId):''}</div></div>
+      <div class="action-btns">
+        <button class="action-btn" onclick="openEditClass('${c.id}')">✏️</button>
+        <button class="action-btn del" onclick="deleteClass('${c.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function populateClassTeacherSelect() {
+  const sel = document.getElementById('cf-teacher');
+  sel.innerHTML = '<option value="">بدون استاد</option>' + teachers.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+}
+
+function openAddClass() {
+  document.getElementById('modal-class-title').textContent='افزودن کلاس جدید';
+  document.getElementById('edit-class-id').value='';
+  document.getElementById('cf-name').value='';
+  document.getElementById('cf-desc').value='';
+  populateClassTeacherSelect();
+  document.getElementById('cf-teacher').value='';
+  openModal('modal-class');
+}
+function openEditClass(id) {
+  const c = classes.find(x=>x.id===id); if(!c) return;
+  document.getElementById('modal-class-title').textContent='ویرایش کلاس';
+  document.getElementById('edit-class-id').value=id;
+  document.getElementById('cf-name').value=c.name||'';
+  document.getElementById('cf-desc').value=c.desc||'';
+  populateClassTeacherSelect();
+  document.getElementById('cf-teacher').value=c.teacherId||'';
+  openModal('modal-class');
+}
+function saveClass() {
+  const name = document.getElementById('cf-name').value.trim();
+  if(!name){ alert('نام کلاس الزامی است'); return; }
+  const editId = document.getElementById('edit-class-id').value;
+  const data = { name, teacherId: document.getElementById('cf-teacher').value, desc: document.getElementById('cf-desc').value };
+  if(editId){ const i=classes.findIndex(c=>c.id===editId); if(i!==-1) classes[i]={...classes[i],...data}; }
+  else{ data.id='c_'+Date.now(); classes.push(data); }
+  S.set('classes',classes);
+  closeModal('modal-class');
+  renderClassList();
+  renderAdminOverview();
+  populateClassFilter();
+}
+function deleteClass(id) {
+  const count = students.filter(s=>s.classId===id).length;
+  if(count>0){ alert('این کلاس '+count+' دانش‌آموز دارد. ابتدا دانش‌آموزان را به کلاس دیگری منتقل یا حذف کنید.'); return; }
+  if(!confirm('حذف این کلاس؟')) return;
+  classes = classes.filter(c=>c.id!==id);
+  S.set('classes',classes);
+  renderClassList();
+  renderAdminOverview();
+}
+
+function populateClassFilter() {
+  const sel = document.getElementById('admin-student-filter');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">همه کلاس‌ها</option>' + classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+// ── TEACHERS ──
+function renderTeacherList() {
+  const el = document.getElementById('teacher-list');
+  if(!teachers.length){ el.innerHTML='<div class="empty-state">هنوز استادی ثبت نشده</div>'; return; }
+  el.innerHTML = teachers.map(t=>`
+    <div class="row">
+      <div class="avatar teacher">${initials(t.name)}</div>
+      <div class="info"><div class="info-name">${t.name}</div><div class="info-sub">${t.subject||'استاد'} ${t.phone?'· '+t.phone:''}</div></div>
+      <div class="action-btns">
+        <button class="action-btn" onclick="openEditTeacher('${t.id}')">✏️</button>
+        <button class="action-btn del" onclick="deleteTeacher('${t.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+function openAddTeacher() {
+  document.getElementById('modal-teacher-title').textContent='افزودن استاد جدید';
+  document.getElementById('edit-teacher-id').value='';
+  ['tf-name','tf-subject','tf-phone','tf-pass'].forEach(id=>document.getElementById(id).value='');
+  openModal('modal-teacher');
+}
+function openEditTeacher(id) {
+  const t=teachers.find(x=>x.id===id); if(!t)return;
+  document.getElementById('modal-teacher-title').textContent='ویرایش استاد';
+  document.getElementById('edit-teacher-id').value=id;
+  document.getElementById('tf-name').value=t.name||'';
+  document.getElementById('tf-subject').value=t.subject||'';
+  document.getElementById('tf-phone').value=t.phone||'';
+  document.getElementById('tf-pass').value=t.password||'';
+  openModal('modal-teacher');
+}
+function saveTeacher() {
+  const name=document.getElementById('tf-name').value.trim();
+  const pass=document.getElementById('tf-pass').value.trim();
+  if(!name){alert('نام استاد الزامی است');return;}
+  if(!pass){alert('رمز عبور الزامی است');return;}
+  const editId=document.getElementById('edit-teacher-id').value;
+  const data={name,subject:document.getElementById('tf-subject').value,phone:document.getElementById('tf-phone').value,password:pass};
+  if(editId){const i=teachers.findIndex(t=>t.id===editId);if(i!==-1)teachers[i]={...teachers[i],...data};}
+  else{data.id='t_'+Date.now();teachers.push(data);}
+  S.set('teachers',teachers);
+  closeModal('modal-teacher');
+  renderTeacherList();
+  renderAdminOverview();
+}
+function deleteTeacher(id) {
+  if(!confirm('حذف این استاد؟'))return;
+  teachers=teachers.filter(t=>t.id!==id);S.set('teachers',teachers);renderTeacherList();renderAdminOverview();
+}
+
+// ── STUDENTS ──
+function populateClassSelectForStudentForm() {
+  const sel = document.getElementById('sf-class');
+  sel.innerHTML = classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">ابتدا یک کلاس بسازید</option>';
+}
+
+function openAddStudent(from) {
+  if(classes.length===0){ alert('ابتدا حداقل یک کلاس بسازید'); return; }
+  document.getElementById('modal-student-title').textContent='ثبت دانش‌آموز جدید';
+  document.getElementById('edit-student-id').value='';
+  ['sf-name','sf-age','sf-parent','sf-phone','sf-score','sf-attend','sf-fee','sf-pass'].forEach(id=>document.getElementById(id).value='');
+  populateClassSelectForStudentForm();
+  if(currentUser?.role==='teacher'){
+    const myClass = classes.find(c=>c.teacherId===currentUser.id);
+    if(myClass) document.getElementById('sf-class').value = myClass.id;
+  }
+  document.getElementById('sf-status').value='active';
+  openModal('modal-student');
+}
+function openEditStudent(id) {
+  const s=students.find(x=>x.id===id);if(!s)return;
+  document.getElementById('modal-student-title').textContent='ویرایش دانش‌آموز';
+  document.getElementById('edit-student-id').value=id;
+  document.getElementById('sf-name').value=s.name||'';
+  populateClassSelectForStudentForm();
+  document.getElementById('sf-class').value=s.classId||'';
+  document.getElementById('sf-age').value=s.age||'';
+  document.getElementById('sf-status').value=s.status||'active';
+  document.getElementById('sf-parent').value=s.parentName||'';
+  document.getElementById('sf-phone').value=s.phone||'';
+  document.getElementById('sf-score').value=s.score||'';
+  document.getElementById('sf-attend').value=s.attend||'';
+  document.getElementById('sf-fee').value=s.fee||'';
+  document.getElementById('sf-pass').value=s.password||'';
+  openModal('modal-student');
+}
+function saveStudent() {
+  const name=document.getElementById('sf-name').value.trim();
+  const pass=document.getElementById('sf-pass').value.trim();
+  if(!name){alert('نام دانش‌آموز الزامی است');return;}
+  if(!pass){alert('رمز عبور الزامی است');return;}
+  const classId = document.getElementById('sf-class').value;
+  const editId=document.getElementById('edit-student-id').value;
+  const cls = classes.find(c=>c.id===classId);
+  const data={
+    name,classId,age:document.getElementById('sf-age').value,
+    status:document.getElementById('sf-status').value,parentName:document.getElementById('sf-parent').value,
+    phone:document.getElementById('sf-phone').value,score:document.getElementById('sf-score').value,
+    attend:document.getElementById('sf-attend').value,fee:document.getElementById('sf-fee').value,
+    password:pass, parentPassword: pass,
+    teacherId: cls ? cls.teacherId : (currentUser?.role==='teacher'?currentUser.id:null)
+  };
+  if(editId){const i=students.findIndex(s=>s.id===editId);if(i!==-1)students[i]={...students[i],...data};}
+  else{data.id='s_'+Date.now();students.push(data);}
+  S.set('students',students);
+  closeModal('modal-student');
+  renderAdminStudentList();
+  renderAdminOverview();
+  renderClassList();
+  if(currentUser?.role==='teacher') renderTeacherStudentList();
+}
+function deleteStudent(id) {
+  if(!confirm('حذف این دانش‌آموز؟'))return;
+  students=students.filter(s=>s.id!==id);S.set('students',students);
+  renderAdminStudentList();renderAdminOverview();renderClassList();
+}
+
+function renderAdminStudentList() {
+  const el = document.getElementById('admin-student-list');
+  const filterVal = document.getElementById('admin-student-filter')?.value || '';
+  const list = filterVal ? students.filter(s=>s.classId===filterVal) : students;
+  if(!list.length){ el.innerHTML='<div class="empty-state">هنوز دانش‌آموزی ثبت نشده</div>'; return; }
+  el.innerHTML = list.map(s=>`
+    <div class="row">
+      <div class="avatar">${initials(s.name)}</div>
+      <div class="info"><div class="info-name">${s.name}</div><div class="info-sub">${className(s.classId)}${s.age?' · '+s.age+' ساله':''}</div></div>
+      <span class="badge ${statusBadge(s.status)}">${statusLabel(s.status)}</span>
+      <div class="action-btns">
+        <button class="action-btn" onclick="openEditStudent('${s.id}')">✏️</button>
+        <button class="action-btn del" onclick="deleteStudent('${s.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── EXCEL IMPORT/EXPORT ──
+function handleExcelImport(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      let imported = 0;
+      let defaultClass = classes[0];
+      if(!defaultClass){ alert('ابتدا حداقل یک کلاس بسازید'); return; }
+      wb.SheetNames.forEach(sheetName => {
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null});
+        rows.forEach(row => {
+          // Try to find a Persian name-like cell (string with length > 2, not a known header word)
+          const skipWords = ['نام','ردیف','تماس','بدهکار','تاریخ','جلسه','ماه','شهریه','معلم','نوع','توضیحات','سهم'];
+          for(const cell of row) {
+            if(typeof cell === 'string' && cell.trim().length > 2 && !skipWords.some(w=>cell.includes(w))) {
+              const name = cell.trim();
+              const exists = students.some(s=>s.name===name);
+              if(!exists) {
+                students.push({
+                  id:'s_imp_'+Date.now()+Math.random().toString(36).slice(2,7),
+                  name, classId: defaultClass.id, age:'', status:'active',
+                  parentName:'', phone:'', score:'', attend:'', fee:'',
+                  password:'1234', parentPassword:'1234', teacherId: defaultClass.teacherId||null
+                });
+                imported++;
+              }
+              break; // only take first valid name cell per row
+            }
+          }
+        });
+      });
+      S.set('students', students);
+      renderAdminStudentList();
+      renderAdminOverview();
+      renderClassList();
+      alert(`✅ ${imported} دانش‌آموز جدید وارد شد (در کلاس "${defaultClass.name}"). می‌توانید بعداً کلاس هرکدام را ویرایش کنید.`);
+      event.target.value = '';
+    } catch(err) {
+      alert('❌ خطا در خواندن فایل اکسل. لطفاً فرمت فایل را بررسی کنید.');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportStudentsExcel() {
+  const data = students.map(s => ({
+    'نام و نام خانوادگی': s.name,
+    'کلاس': className(s.classId),
+    'استاد': s.teacherId ? teacherName(s.teacherId) : '',
+    'سن': s.age || '',
+    'وضعیت': statusLabel(s.status),
+    'نام والدین': s.parentName || '',
+    'شماره تماس': s.phone || '',
+    'میانگین نمره': s.score || '',
+    'درصد حضور': s.attend || '',
+    'شهریه (تومان)': s.fee || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'دانش‌آموزان');
+  XLSX.writeFile(wb, 'دانش‌آموزان_بوم.xlsx');
+}
+
+function exportFinanceExcel() {
+  const data = payments.map(p => {
+    const s = students.find(x=>x.id===p.studentId);
+    return {
+      'نام دانش‌آموز': s?.name || '---',
+      'کلاس': s ? className(s.classId) : '',
+      'ماه': p.month,
+      'مبلغ (تومان)': p.amount,
+      'وضعیت': p.status==='paid'?'پرداخت شده':'در انتظار'
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'صورت وضعیت مالی');
+  XLSX.writeFile(wb, 'صورت_وضعیت_مالی_بوم.xlsx');
+}
+
+// ── ATTENDANCE ──
+function populateAttClassSelect(scope) {
+  const id = scope==='teacher' ? 'att-class-select-teacher' : 'att-class-select';
+  const sel = document.getElementById(id);
+  if(!sel) return;
+  const list = (scope==='teacher' && currentUser?.role==='teacher')
+    ? classes.filter(c=>c.teacherId===currentUser.id)
+    : classes;
+  sel.innerHTML = list.map(c=>`<option value="${c.id}">${c.name}</option>`).join('') || '<option value="">کلاسی نیست</option>';
+}
+
+function renderAttendanceTable(scope) {
+  const selId = scope==='teacher' ? 'att-class-select-teacher' : 'att-class-select';
+  const wrapId = scope==='teacher' ? 'att-table-wrap-teacher' : 'att-table-wrap-admin';
+  const classId = document.getElementById(selId)?.value;
+  const wrap = document.getElementById(wrapId);
+  if(!wrap) return;
+  if(!classId){ wrap.innerHTML='<div class="empty-state">کلاسی انتخاب نشده</div>'; return; }
+
+  const classStudents = students.filter(s=>s.classId===classId);
+  const sessions = attendance.filter(a=>a.classId===classId).sort((a,b)=>(a.id>b.id?1:-1));
+
+  if(!classStudents.length){ wrap.innerHTML='<div class="empty-state">این کلاس دانش‌آموزی ندارد</div>'; return; }
+  if(!sessions.length){ wrap.innerHTML='<div class="empty-state">هنوز جلسه‌ای ثبت نشده. دکمه زیر را بزنید.</div>'; return; }
+
+  let html = '<table class="att-table"><thead><tr><th>دانش‌آموز</th>';
+  sessions.forEach(sess => { html += `<th>${sess.label}<br><span style="font-size:9px">${sess.date}</span></th>`; });
+  html += '</tr></thead><tbody>';
+  classStudents.forEach(stu => {
+    html += `<tr><td>${stu.name}</td>`;
+    sessions.forEach(sess => {
+      const val = sess.records[stu.id];
+      const cls = val==='present'?'present':val==='absent'?'absent':'';
+      const symbol = val==='present'?'✓':val==='absent'?'✕':'·';
+      html += `<td><div class="att-cell ${cls}" onclick="toggleAttendance('${sess.id}','${stu.id}','${scope}')">${symbol}</div></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function toggleAttendance(sessionId, studentId, scope) {
+  const sess = attendance.find(a=>a.id===sessionId);
+  if(!sess) return;
+  const current = sess.records[studentId];
+  if(current === 'present') sess.records[studentId] = 'absent';
+  else if(current === 'absent') delete sess.records[studentId];
+  else sess.records[studentId] = 'present';
+  S.set('attendance', attendance);
+  renderAttendanceTable(scope);
+}
+
+function addSession(scope) {
+  const selId = scope==='teacher' ? 'att-class-select-teacher' : 'att-class-select';
+  const classId = document.getElementById(selId)?.value;
+  if(!classId){ alert('ابتدا یک کلاس انتخاب کنید'); return; }
+  const dateStr = prompt('تاریخ جلسه را وارد کنید (مثال: ۱۵ آذر):', new Date().toLocaleDateString('fa-IR'));
+  if(dateStr === null) return;
+  const sessionCount = attendance.filter(a=>a.classId===classId).length;
+  attendance.push({ id:'att_'+Date.now(), classId, date: dateStr || '---', label: 'جلسه '+(sessionCount+1), records:{} });
+  S.set('attendance', attendance);
+  renderAttendanceTable(scope);
+}
+
+function getStudentAttendanceSummary(studentId) {
+  const relevant = attendance.filter(a => a.records.hasOwnProperty(studentId));
+  const present = relevant.filter(a=>a.records[studentId]==='present').length;
+  const absent = relevant.filter(a=>a.records[studentId]==='absent').length;
+  return { present, absent, total: relevant.length, sessions: relevant };
+}
+
+// ── FINANCE ──
+function renderFinance() {
+  populateFinanceStudentSelect();
+  renderFinanceStats();
+  renderFinanceHistory();
+}
+function populateFinanceStudentSelect() {
+  const list = currentUser?.role==='teacher' ? students.filter(s=>s.teacherId===currentUser.id) : students;
+  const opts = list.map(s=>`<option value="${s.id}">${s.name} — ${className(s.classId)}</option>`).join('') || '<option value="">دانش‌آموزی ثبت نشده</option>';
+  const sel1 = document.getElementById('fin-student');
+  if(sel1) sel1.innerHTML = opts;
+  const sel2 = document.getElementById('tea-fin-student');
+  if(sel2) sel2.innerHTML = opts;
+}
+function renderFinanceStats() {
+  const el = document.getElementById('finance-stats');
+  if(!el) return;
+  const paid = payments.filter(p=>p.status==='paid');
+  const pending = payments.filter(p=>p.status==='pending');
+  const totalPaid = paid.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const totalPending = pending.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  el.innerHTML = `
+    <div class="stat-box"><div class="stat-val">${totalPaid.toLocaleString('fa-IR')}</div><div class="stat-lbl">جمع پرداخت‌شده (تومان)</div></div>
+    <div class="stat-box"><div class="stat-val">${totalPending.toLocaleString('fa-IR')}</div><div class="stat-lbl">جمع در انتظار (تومان)</div></div>
+  `;
+}
+function renderFinanceHistory() {
+  const el = document.getElementById('finance-history');
+  if(!el) return;
+  const visiblePayments = currentUser?.role==='teacher'
+    ? payments.filter(p=>students.find(s=>s.id===p.studentId)?.teacherId===currentUser.id)
+    : payments;
+  if(!visiblePayments.length){ el.innerHTML='<div class="empty-state">هنوز پرداختی ثبت نشده</div>'; return; }
+  const sorted = [...visiblePayments].sort((a,b)=>b.createdAt-a.createdAt);
+  el.innerHTML = sorted.map(p=>{
+    const s = students.find(x=>x.id===p.studentId);
+    return `
+    <div class="row">
+      <div class="avatar">${initials(s?.name||'؟')}</div>
+      <div class="info"><div class="info-name">${s?.name||'حذف شده'}</div><div class="info-sub">${p.month} · ${Number(p.amount||0).toLocaleString('fa-IR')} تومان</div></div>
+      <span class="badge ${p.status==='paid'?'badge-green':'badge-amber'}">${p.status==='paid'?'پرداخت شده':'در انتظار'}</span>
+      <button class="action-btn del" onclick="deletePayment('${p.id}')">🗑</button>
+    </div>`;
+  }).join('');
+}
+function addPayment() {
+  const studentId = document.getElementById('fin-student').value;
+  const month = document.getElementById('fin-month').value;
+  const amount = document.getElementById('fin-amount').value.trim();
+  const status = document.getElementById('fin-status').value;
+  if(!studentId){ alert('لطفاً دانش‌آموز را انتخاب کنید'); return; }
+  if(!amount){ alert('مبلغ را وارد کنید'); return; }
+  payments.push({ id:Date.now().toString(), studentId, month, amount, status, createdAt:Date.now() });
+  S.set('payments', payments);
+  const s = students.find(x=>x.id===studentId);
+  if(s){ s.fee = amount; s.status = status==='pending' ? 'debt' : (s.status==='debt'?'active':s.status); S.set('students',students); }
+  document.getElementById('fin-amount').value='';
+  renderFinanceStats(); renderFinanceHistory(); renderAdminStudentList(); renderAdminOverview();
+  if(currentUser?.role==='teacher') renderTeacherStudentList();
+  alert('✅ پرداخت ثبت شد!');
+}
+function deletePayment(id) {
+  if(!confirm('حذف این رکورد پرداخت؟')) return;
+  payments = payments.filter(p=>p.id!==id);
+  S.set('payments', payments);
+  renderFinanceStats(); renderFinanceHistory();
+}
+function renderTeacherFinanceStats() {
+  const el = document.getElementById('teacher-finance-stats');
+  if(!el) return;
+  const myIds = students.filter(s=>s.teacherId===currentUser?.id).map(s=>s.id);
+  const myPayments = payments.filter(p=>myIds.includes(p.studentId));
+  const paid = myPayments.filter(p=>p.status==='paid');
+  const pending = myPayments.filter(p=>p.status==='pending');
+  const totalPaid = paid.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const totalPending = pending.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  el.innerHTML = `
+    <div class="stat-box"><div class="stat-val">${totalPaid.toLocaleString('fa-IR')}</div><div class="stat-lbl">جمع پرداخت‌شده (تومان)</div></div>
+    <div class="stat-box"><div class="stat-val">${totalPending.toLocaleString('fa-IR')}</div><div class="stat-lbl">جمع در انتظار (تومان)</div></div>
+  `;
+}
+function renderTeacherFinanceHistory() {
+  const el = document.getElementById('teacher-finance-history');
+  if(!el) return;
+  const myIds = students.filter(s=>s.teacherId===currentUser?.id).map(s=>s.id);
+  const myPayments = payments.filter(p=>myIds.includes(p.studentId));
+  if(!myPayments.length){ el.innerHTML='<div class="empty-state">هنوز پرداختی ثبت نشده</div>'; return; }
+  const sorted = [...myPayments].sort((a,b)=>b.createdAt-a.createdAt);
+  el.innerHTML = sorted.map(p=>{
+    const s = students.find(x=>x.id===p.studentId);
+    return `
+    <div class="row">
+      <div class="avatar">${initials(s?.name||'؟')}</div>
+      <div class="info"><div class="info-name">${s?.name||'حذف شده'}</div><div class="info-sub">${p.month} · ${Number(p.amount||0).toLocaleString('fa-IR')} تومان</div></div>
+      <span class="badge ${p.status==='paid'?'badge-green':'badge-amber'}">${p.status==='paid'?'پرداخت شده':'در انتظار'}</span>
+    </div>`;
+  }).join('');
+}
+function teacherAddPayment() {
+  const studentId = document.getElementById('tea-fin-student').value;
+  const month = document.getElementById('tea-fin-month').value;
+  const amount = document.getElementById('tea-fin-amount').value.trim();
+  const status = document.getElementById('tea-fin-status').value;
+  if(!studentId){ alert('لطفاً دانش‌آموز را انتخاب کنید'); return; }
+  if(!amount){ alert('مبلغ را وارد کنید'); return; }
+  payments.push({ id:Date.now().toString(), studentId, month, amount, status, createdAt:Date.now() });
+  S.set('payments', payments);
+  const s = students.find(x=>x.id===studentId);
+  if(s){ s.fee = amount; s.status = status==='pending' ? 'debt' : (s.status==='debt'?'active':s.status); S.set('students',students); }
+  document.getElementById('tea-fin-amount').value='';
+  renderTeacherFinanceStats(); renderTeacherFinanceHistory(); renderTeacherStudentList();
+  alert('✅ پرداخت ثبت شد!');
+}
+
+// ── MESSAGES ──
+function populateMsgRecipient() {
+  const sel = document.getElementById('msg-recipient');
+  if(!sel) return;
+  sel.innerHTML = '<option value="all">همه والدین</option>'+students.map(s=>`<option value="${s.id}">والدین ${s.name}</option>`).join('');
+}
+function sendMessage() {
+  const text = document.getElementById('msg-text').value.trim();
+  if(!text){ alert('متن پیام را وارد کنید'); return; }
+  const rid = document.getElementById('msg-recipient').value;
+  const t = document.getElementById('msg-type').value;
+  const tl = {report:'گزارش',financial:'مالی',general:'عمومی'}[t];
+  const targets = rid==='all' ? students.map(s=>s.id) : [rid];
+  targets.forEach(id=>{
+    messages.push({id:Date.now().toString()+Math.random(),from:'admin',to:id,text,type:tl,time:'امروز · '+now(),read:false,senderName:'مدیر'});
+  });
+  S.set('messages',messages);
+  document.getElementById('msg-text').value='';
+  alert('✅ پیام ارسال شد!');
+  renderAdminMessages();
+}
+function renderAdminMessages() {
+  const inbox = messages.filter(m=>m.from==='parent');
+  const el = document.getElementById('inbox-list');
+  if(!inbox.length){ el.innerHTML='<div class="empty-state">هیچ پیامی از والدین نیست</div>'; return; }
+  el.innerHTML = inbox.map(m=>`
+    <div class="msg-item" onclick="markRead('${m.id}')">
+      <div class="msg-dot ${m.read?'read':''}"></div>
+      <div class="msg-body"><div class="msg-text"><strong>${m.senderName}:</strong> ${m.text}</div><div class="msg-time">${m.time}</div></div>
+    </div>`).join('');
+}
+function markRead(id) {
+  const m=messages.find(x=>x.id===id);
+  if(m){m.read=true;S.set('messages',messages);renderAdminMessages();}
+}
+
+// ── TEACHER SCREEN ──
+function renderTeacher() {
+  const t=teachers.find(x=>x.id===currentUser.id);
+  if(!t)return;
+  document.getElementById('tea-name-header').textContent=t.name;
+  document.getElementById('tea-subject-header').textContent=(t.subject||'مربی')+' · آکادمی بوم';
+  document.getElementById('tea-avatar').textContent=initials(t.name);
+  renderTeacherStudentList();
+  renderTeacherInbox();
+  populateTeacherRecipient();
+  populateAttClassSelect('teacher');
+}
+function teacherTab(tab,btn) {
+  ['students','attendance','finance','messages','report'].forEach(k=>{
+    const el=document.getElementById('teacher-'+k);if(el)el.style.display=k===tab?'flex':'none';
+  });
+  document.querySelectorAll('#teacher-tabs .tab-btn').forEach(t=>t.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.querySelectorAll('#screen-teacher .nav-btn').forEach(b=>b.classList.remove('active'));
+  const idx={students:0,attendance:1,finance:2,messages:3,report:4}[tab];
+  if(idx!==undefined)document.querySelectorAll('#screen-teacher .nav-btn')[idx]?.classList.add('active');
+  if(tab==='finance'){ populateFinanceStudentSelect(); renderTeacherFinanceStats(); renderTeacherFinanceHistory(); }
+  if(tab==='attendance'){ populateAttClassSelect('teacher'); renderAttendanceTable('teacher'); }
+}
+function renderTeacherStudentList() {
+  const myStudents = currentUser?.role==='admin'?students:students.filter(s=>s.teacherId===currentUser?.id);
+  const el=document.getElementById('teacher-student-list');
+  if(!myStudents.length){el.innerHTML='<div class="empty-state">هنوز دانش‌آموزی ثبت نشده</div>';return;}
+  el.innerHTML=myStudents.map(s=>`
+    <div class="row">
+      <div class="avatar">${initials(s.name)}</div>
+      <div class="info"><div class="info-name">${s.name}</div><div class="info-sub">${className(s.classId)}${s.age?' · '+s.age+' ساله':''}</div></div>
+      <span class="badge ${statusBadge(s.status)}">${statusLabel(s.status)}</span>
+      <button class="action-btn" onclick="openEditStudent('${s.id}')">✏️</button>
+    </div>`).join('');
+}
+function renderTeacherInbox() {
+  const myStudentIds=students.filter(s=>s.teacherId===currentUser?.id).map(s=>s.id);
+  const inbox=messages.filter(m=>m.from==='parent'&&myStudentIds.includes(m.to));
+  const el=document.getElementById('teacher-inbox');
+  if(!inbox.length){el.innerHTML='<div class="empty-state">هیچ پیامی از والدین نیست</div>';return;}
+  el.innerHTML=inbox.map(m=>`
+    <div class="msg-item">
+      <div class="msg-dot ${m.read?'read':''}"></div>
+      <div class="msg-body"><div class="msg-text"><strong>${m.senderName}:</strong> ${m.text}</div><div class="msg-time">${m.time}</div></div>
+    </div>`).join('');
+}
+function populateTeacherRecipient() {
+  const myStudents=students.filter(s=>s.teacherId===currentUser?.id);
+  const sel=document.getElementById('tea-msg-recipient');
+  if(!sel)return;
+  sel.innerHTML=myStudents.map(s=>`<option value="${s.id}">والدین ${s.name}</option>`).join('');
+}
+function teacherSendMsg() {
+  const text=document.getElementById('tea-msg-text').value.trim();
+  if(!text){alert('متن پیام را وارد کنید');return;}
+  const rid=document.getElementById('tea-msg-recipient').value;
+  if(!rid){alert('لطفاً دانش‌آموز را انتخاب کنید');return;}
+  const t=teachers.find(x=>x.id===currentUser?.id);
+  messages.push({id:Date.now().toString(),from:'admin',to:rid,text,time:'امروز · '+now(),read:false,senderName:t?.name||'مربی'});
+  S.set('messages',messages);
+  document.getElementById('tea-msg-text').value='';
+  alert('✅ پیام ارسال شد!');
+}
+
+// ── STUDENT SCREEN ──
+function renderStudent(id) {
+  const s=students.find(x=>x.id===id);if(!s)return;
+  document.getElementById('stu-name-header').textContent=s.name;
+  document.getElementById('stu-group-header').textContent=className(s.classId)+' · آکادمی بوم';
+  document.getElementById('stu-avatar-header').textContent=initials(s.name);
+  document.getElementById('stu-score').textContent=s.score||'---';
+  const summary = getStudentAttendanceSummary(id);
+  const attendPct = summary.total ? Math.round((summary.present/summary.total)*100) : null;
+  document.getElementById('stu-attend').textContent = attendPct!==null ? attendPct+'%' : (s.attend?s.attend+'%':'---');
+
+  const attEl = document.getElementById('stu-attendance-history');
+  if(summary.sessions.length===0){ attEl.innerHTML='<div class="empty-state">هنوز جلسه‌ای ثبت نشده</div>'; }
+  else {
+    attEl.innerHTML = summary.sessions.map(sess=>{
+      const val = sess.records[id];
+      return `<div class="score-row"><span>${sess.label} — ${sess.date}</span><span class="badge ${val==='present'?'badge-green':'badge-red'}">${val==='present'?'حاضر':'غایب'}</span></div>`;
+    }).join('');
+  }
+
+  const myMsgs=messages.filter(m=>m.from==='admin'&&m.to===id);
+  const el=document.getElementById('stu-messages');
+  el.innerHTML=myMsgs.length?myMsgs.map(m=>`
+    <div class="msg-item"><div class="msg-dot read"></div>
+    <div class="msg-body"><div class="msg-text">${m.senderName}: ${m.text}</div><div class="msg-time">${m.time}</div></div></div>`).join('')
+    :'<div class="empty-state">هنوز پیامی دریافت نشده</div>';
+}
+
+// ── PARENT SCREEN ──
+function renderParent(sid) {
+  const s=students.find(x=>x.id===sid);if(!s)return;
+  document.getElementById('par-name-header').textContent=s.parentName||'والدین';
+  document.getElementById('par-student-header').textContent='والدین '+s.name;
+  document.getElementById('par-group-badge').textContent=className(s.classId);
+  document.getElementById('par-financial-alert').innerHTML=s.status==='debt'&&s.fee
+    ?`<div class="notif notif-amber">💰 <div><strong>شهریه معوق:</strong> ${Number(s.fee).toLocaleString('fa-IR')} تومان</div></div>`
+    :s.fee?`<div class="notif notif-green">✅ <div>شهریه: ${Number(s.fee).toLocaleString('fa-IR')} تومان — پرداخت شده</div></div>`:'';
+
+  const summary = getStudentAttendanceSummary(sid);
+  const attendPct = summary.total ? Math.round((summary.present/summary.total)*100) : null;
+  document.getElementById('par-report-card').innerHTML=`
+    <div class="card-title">📊 گزارش ${s.name}</div>
+    <div class="stat-grid" style="margin-bottom:12px">
+      <div class="stat-box"><div class="stat-val">${s.score||'---'}</div><div class="stat-lbl">میانگین نمره</div></div>
+      <div class="stat-box"><div class="stat-val">${attendPct!==null?attendPct+'%':'---'}</div><div class="stat-lbl">درصد حضور</div></div>
+    </div>
+  `;
+
+  const attEl = document.getElementById('par-attendance-history');
+  if(summary.sessions.length===0){ attEl.innerHTML='<div class="empty-state">هنوز جلسه‌ای ثبت نشده</div>'; }
+  else {
+    attEl.innerHTML = summary.sessions.map(sess=>{
+      const val = sess.records[sid];
+      return `<div class="score-row"><span>${sess.label} — ${sess.date}</span><span class="badge ${val==='present'?'badge-green':'badge-red'}">${val==='present'?'حاضر':'غایب'}</span></div>`;
+    }).join('');
+  }
+
+  const myPayments = payments.filter(p=>p.studentId===sid).sort((a,b)=>b.createdAt-a.createdAt);
+  const finEl = document.getElementById('par-finance-history');
+  finEl.innerHTML = myPayments.length ? myPayments.map(p=>`
+    <div class="score-row"><span>${p.month} — ${Number(p.amount||0).toLocaleString('fa-IR')} تومان</span>
+    <span class="badge ${p.status==='paid'?'badge-green':'badge-amber'}">${p.status==='paid'?'پرداخت شده':'در انتظار'}</span></div>`).join('')
+    : '<div class="empty-state">هنوز پرداختی ثبت نشده</div>';
+
+  const myMsgs=messages.filter(m=>(m.from==='admin'&&m.to===sid)||(m.from==='parent'&&m.studentId===sid));
+  const msgsEl = document.getElementById('par-messages');
+  msgsEl.innerHTML=myMsgs.length?myMsgs.map(m=>`
+    <div class="msg-item"><div class="msg-dot read"></div>
+    <div class="msg-body"><div class="msg-text"><strong>${m.senderName}:</strong> ${m.text}</div><div class="msg-time">${m.time}</div></div></div>`).join('')
+    :'<div class="empty-state">هنوز پیامی وجود ندارد</div>';
+}
+function parentSendMsg() {
+  const text=document.getElementById('par-msg-input').value.trim();if(!text)return;
+  const sid=currentUser?.studentId;
+  const s=students.find(x=>x.id===sid);
+  messages.push({id:Date.now().toString(),from:'parent',studentId:sid,to:sid,text,time:'امروز · '+now(),read:false,senderName:s?.parentName||'والدین'});
+  S.set('messages',messages);
+  document.getElementById('par-msg-input').value='';
+  renderParent(sid);
+}
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
